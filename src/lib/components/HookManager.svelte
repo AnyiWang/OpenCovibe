@@ -248,7 +248,7 @@
       if (h.type === "mcp_tool") {
         if (h.server) handler.server = h.server;
         if (h.tool) handler.tool = h.tool;
-        if (h.input && Object.keys(h.input).length > 0) handler.input = h.input;
+        if (h.input && Object.keys(h.input).length > 0) handler.input = $state.snapshot(h.input);
       }
       if (h.timeout != null && h.timeout > 0) handler.timeout = h.timeout;
       if (h.async === true) handler.async = true;
@@ -262,16 +262,21 @@
   }
 
   async function handleSaveEditor() {
-    const group = buildGroupFromEditor();
-    const source = editorAgent === "codex" ? codexHooks : rawHooks;
-    let newHooks: Rec;
-    if (editorMode === "new") {
-      newHooks = addGroup(source, editorEvent, group);
-    } else {
-      newHooks = patchGroup(source, editorEvent, editorGroupIndex, group);
+    try {
+      const group = buildGroupFromEditor();
+      const source = $state.snapshot(editorAgent === "codex" ? codexHooks : rawHooks);
+      let newHooks: Rec;
+      if (editorMode === "new") {
+        newHooks = addGroup(source, editorEvent, group);
+      } else {
+        newHooks = patchGroup(source, editorEvent, editorGroupIndex, group);
+      }
+      const ok = await saveHooks(newHooks, editorAgent);
+      if (ok) editorMode = null;
+    } catch (e) {
+      showToast(t("hooks_saveFailed", { error: String(e) }), "error");
+      dbgWarn("hooks", "save error", e);
     }
-    const ok = await saveHooks(newHooks, editorAgent);
-    if (ok) editorMode = null;
   }
 
   function handleDeleteGroup(event: string, index: number, agent: "claude" | "codex") {
@@ -279,9 +284,14 @@
       title: t("hooks_deleteGroup"),
       message: t("hooks_deleteGroupMsg"),
       onConfirm: async () => {
-        const source = agent === "codex" ? codexHooks : rawHooks;
-        const newHooks = removeGroup(source, event, index);
-        await saveHooks(newHooks, agent);
+        try {
+          const source = $state.snapshot(agent === "codex" ? codexHooks : rawHooks);
+          const newHooks = removeGroup(source, event, index);
+          await saveHooks(newHooks, agent);
+        } catch (e) {
+          showToast(t("hooks_saveFailed", { error: String(e) }), "error");
+          dbgWarn("hooks", "save error", e);
+        }
       },
     };
   }
