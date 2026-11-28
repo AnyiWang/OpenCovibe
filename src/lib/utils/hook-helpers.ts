@@ -74,17 +74,30 @@ export function ensureHooksObject(raw: unknown): Rec {
   return raw as Rec;
 }
 
+/**
+ * Deep-clone JSON values via JSON round-trip instead of `structuredClone`, because
+ * Svelte 5 `$state` values are deep `Proxy` objects that throw `DataCloneError`.
+ */
+function cloneJsonValue<T>(value: T): T {
+  const serialized = JSON.stringify(value);
+  return serialized === undefined ? value : (JSON.parse(serialized) as T);
+}
+
+function cloneHooksObject(raw: unknown): Rec {
+  return cloneJsonValue(ensureHooksObject(raw));
+}
+
 /** Deep-clone raw hooks → push a new group to `event`. */
 export function addGroup(raw: unknown, event: string, group: unknown): Rec {
-  const h = structuredClone(ensureHooksObject(raw));
+  const h = cloneHooksObject(raw);
   if (!Array.isArray(h[event])) h[event] = [];
-  (h[event] as unknown[]).push(group);
+  (h[event] as unknown[]).push(cloneJsonValue(group));
   return h;
 }
 
 /** Deep-clone raw hooks → splice group at `index` from `event`. Deletes key if empty. */
 export function removeGroup(raw: unknown, event: string, index: number): Rec {
-  const h = structuredClone(ensureHooksObject(raw));
+  const h = cloneHooksObject(raw);
   if (!Array.isArray(h[event])) return h;
   (h[event] as unknown[]).splice(index, 1);
   if ((h[event] as unknown[]).length === 0) delete h[event];
@@ -93,16 +106,16 @@ export function removeGroup(raw: unknown, event: string, index: number): Rec {
 
 /** Deep-clone raw hooks → merge `patch` into group at `index`. Preserves unknown fields via spread. */
 export function patchGroup(raw: unknown, event: string, index: number, patch: Rec): Rec {
-  const h = structuredClone(ensureHooksObject(raw));
+  const h = cloneHooksObject(raw);
   if (!Array.isArray(h[event])) return h;
   const arr = h[event] as unknown[];
   if (index >= arr.length) return h;
   const original = arr[index];
   // Non-plain-object group → replace entirely
   if (!original || typeof original !== "object" || Array.isArray(original)) {
-    arr[index] = patch;
+    arr[index] = cloneJsonValue(patch);
   } else {
-    arr[index] = { ...(original as Rec), ...patch };
+    arr[index] = cloneJsonValue({ ...(original as Rec), ...patch });
   }
   return h;
 }
