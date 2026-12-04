@@ -2068,6 +2068,12 @@ async fn spawn_codex_appserver_process(
         .env_remove("ANTHROPIC_API_KEY")
         .env_remove("ANTHROPIC_AUTH_TOKEN")
         .env_remove("CLAUDECODE")
+        // Never let a session self-update the CLI under the app's feet. The CLI's background
+        // updater ran `npm install -g` from inside one app session while OTHER app sessions
+        // still held claude.exe open; on Windows that fails with update_apply_exe_locked and
+        // left bin/claude.exe truncated ("Unsupported 16-Bit Application") until a manual
+        // reinstall. Updates belong to a terminal `claude update`, not to a live chat.
+        .env("DISABLE_AUTOUPDATER", "1")
         .stdin(std::process::Stdio::piped())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped())
@@ -2214,6 +2220,7 @@ async fn spawn_cli_process(
         cmd.current_dir(cwd)
             .env("PATH", &path_env)
             .env_remove("CLAUDECODE")
+            .env("DISABLE_AUTOUPDATER", "1")
             .env("CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING", "1")
             .stdin(std::process::Stdio::piped())
             .stdout(std::process::Stdio::piped())
@@ -2404,6 +2411,7 @@ pub async fn side_question(
             .current_dir(effective_cwd)
             .env("PATH", &path_env)
             .env_remove("CLAUDECODE")
+            .env("DISABLE_AUTOUPDATER", "1")
             .stdout(std::process::Stdio::piped())
             .stderr(std::process::Stdio::piped());
         // Auth env (mutually exclusive)

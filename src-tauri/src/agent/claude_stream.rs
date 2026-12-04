@@ -446,6 +446,7 @@ pub async fn fork_oneshot(
             .current_dir(cwd)
             .env("PATH", &path_env)
             .env_remove("CLAUDECODE")
+            .env("DISABLE_AUTOUPDATER", "1")
             .stdout(std::process::Stdio::piped())
             .stderr(std::process::Stdio::piped());
         // Inject auth environment variables (mutually exclusive — remove the other to

@@ -165,6 +165,7 @@ pub async fn run_agent(
         .env("OPENCOVIBE_TASK_ID", &run_id)
         .env("OPENCOVIBE_RUN_ID", &run_id)
         .env_remove("CLAUDECODE") // Allow running inside a Claude Code session
+        .env("DISABLE_AUTOUPDATER", "1")
         .hide_console()
         .kill_on_drop(true);
     // Codex ignores Anthropic auth vars, but clear them defensively so an inherited
