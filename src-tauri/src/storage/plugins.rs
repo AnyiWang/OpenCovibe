@@ -501,6 +501,7 @@ pub async fn run_plugin_command(
     }
     cmd.env("PATH", &path_env)
         .env_remove("CLAUDECODE") // Allow running inside a Claude Code session
+        .env("DISABLE_AUTOUPDATER", "1")
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped());

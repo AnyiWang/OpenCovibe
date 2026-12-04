@@ -500,6 +500,7 @@ pub async fn add_server(
 
     cmd.env("PATH", &path_env)
         .env_remove("CLAUDECODE")
+        .env("DISABLE_AUTOUPDATER", "1")
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped());
@@ -603,6 +604,7 @@ pub async fn remove_server(
     cmd.args(["mcp", "remove", "--scope", scope, name]);
     cmd.env("PATH", &path_env)
         .env_remove("CLAUDECODE")
+        .env("DISABLE_AUTOUPDATER", "1")
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped());

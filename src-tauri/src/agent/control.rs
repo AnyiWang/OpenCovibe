@@ -68,6 +68,7 @@ pub async fn get_cli_info(cache: &CliInfoCache, force: bool) -> Result<CliInfo, 
         .arg("--verbose")
         .env("PATH", &path_env)
         .env_remove("CLAUDECODE") // Allow running inside a Claude Code session
+        .env("DISABLE_AUTOUPDATER", "1")
         .stdin(std::process::Stdio::piped())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::null())
