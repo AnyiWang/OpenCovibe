@@ -4467,6 +4467,29 @@ describe("SessionStore reducer", () => {
       expect(store.availablePlugins).toEqual([]);
     });
 
+    it.each([undefined, []])("clears preloaded skills when init advertises %j", (skills) => {
+      store.run = makeRun("run-1");
+      store.phase = "running";
+      store.availableSkills = ["disk-only"];
+      store.applyEventBatch([
+        {
+          type: "session_init",
+          run_id: "run-1",
+          session_id: "sess-1",
+          model: "claude-opus-4-6",
+          tools: [],
+          slash_commands: [{ name: "help", description: "Show help" }],
+          skills,
+          cwd: "/fixture",
+        },
+      ] as BusEvent[]);
+
+      expect(store.sessionInitReceived).toBe(true);
+      expect(store.availableSkills).toEqual([]);
+      expect(store.isKnownSlashCommand("/disk-only")).toBe(false);
+      expect(store.isKnownSlashCommand("/help")).toBe(true);
+    });
+
     it("stores usage_update verbose fields", () => {
       store.run = makeRun("run-1");
       store.phase = "running";
