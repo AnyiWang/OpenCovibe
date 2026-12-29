@@ -1033,7 +1033,7 @@
   let skillItems = $derived.by(() => {
     const detailMap = new Map(preloadedSkills.map((s) => [s.name, s]));
     const names = store.availableSkills;
-    if (names.length > 0) {
+    if (store.sessionInitReceived || names.length > 0) {
       return names.map((name) => ({
         name,
         description: detailMap.get(name)?.description ?? "",
@@ -2304,7 +2304,7 @@
       .then((skills) => {
         if (gen !== preloadGen) return;
         preloadedSkills = skills;
-        if (skills.length > 0 && store.availableSkills.length === 0) {
+        if (!store.sessionInitReceived && skills.length > 0 && store.availableSkills.length === 0) {
           store.availableSkills = skills.map((s) => s.name);
         }
         dbg("chat", "preloaded skills", { count: skills.length });

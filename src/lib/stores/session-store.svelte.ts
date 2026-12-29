@@ -3419,7 +3419,7 @@ export class SessionStore {
         if (ev.fast_mode_state) this.fastModeState = ev.fast_mode_state;
         if (ev.apiKeySource) this.apiKeySource = ev.apiKeySource;
         if (ev.agents && ev.agents.length > 0) this.availableAgents = ev.agents;
-        if (ev.skills && ev.skills.length > 0) this.availableSkills = ev.skills;
+        this.availableSkills = ev.skills ?? [];
         if (ev.plugins) this.availablePlugins = ev.plugins;
         // Always assign (not truthy-guarded) so CLI returning empty values clears stale state
         this.sessionCwd = ev.cwd ?? "";
